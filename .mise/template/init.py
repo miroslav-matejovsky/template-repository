@@ -20,6 +20,7 @@ from manifest import (
     COMMON,
     DEFAULTS_PATH,
     JOINED_FILES,
+    NAMED_FILES,
     PROJECT_PATH,
     SHARED,
     ManifestError,
@@ -32,7 +33,7 @@ from manifest import (
 from repository import RepositoryError, require_clean, run_git, write_file
 
 TOOL_DIR = ".mise/template"
-# Replaced by the folder name in the README.md of a new project.
+# Replaced by the folder name in files listed in NAMED_FILES.
 PROJECT_NAME = b"{{project}}"
 
 NEXT_STEPS = f"""\
@@ -125,12 +126,13 @@ def render_project_files(
 ) -> dict[str, ProjectFile]:
     """Build all stack and generated files for a project, including .mise/template.toml."""
     files = collect_files(template_root, manifest, sections)
-    if "README.md" in files:
-        readme = files["README.md"]
-        encoded_name = project_name.encode("utf-8")
-        files["README.md"] = ProjectFile(
-            readme.content.replace(PROJECT_NAME, encoded_name), readme.mode
-        )
+    encoded_name = project_name.encode("utf-8")
+    for path in NAMED_FILES:
+        if path in files:
+            named = files[path]
+            files[path] = ProjectFile(
+                named.content.replace(PROJECT_NAME, encoded_name), named.mode
+            )
     file_list = format_manifest({name: manifest[name] for name in sections})
     files[PROJECT_PATH] = ProjectFile(file_list.encode("utf-8"), 0o644)
     return files

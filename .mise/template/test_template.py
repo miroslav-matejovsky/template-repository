@@ -221,16 +221,9 @@ class OutdatedStacksTest(unittest.TestCase):
             found = outdated_stacks.discover_tool_stacks(root)
             self.assertEqual([path.name for path in found], ["go"])
 
-    def test_discovers_only_stacks_with_deps_task_and_manifest(self) -> None:
+    def test_discovers_only_stacks_with_deps_task(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            astro = root / "stacks" / "astro"
-            (astro / ".mise" / "conf.d").mkdir(parents=True)
-            (astro / ".mise" / "conf.d" / "astro.toml").write_text(
-                '[tasks.deps]\nrun = "pnpm outdated"\n', encoding="utf-8",
-            )
-            (astro / "package.json").write_text('{"private": true}\n', encoding="utf-8")
-
             go = root / "stacks" / "go"
             (go / ".mise" / "conf.d").mkdir(parents=True)
             (go / ".mise" / "conf.d" / "go.toml").write_text(
@@ -242,10 +235,9 @@ class OutdatedStacksTest(unittest.TestCase):
             (no_task / ".mise" / "conf.d" / "no-task.toml").write_text(
                 '[tools]\nnode = "26.15.1"\n', encoding="utf-8",
             )
-            (no_task / "package.json").write_text('{"private": true}\n', encoding="utf-8")
 
-            found = outdated_stacks.discover_dependency_stacks(root)
-            self.assertEqual([path.name for path in found], ["astro"])
+            found = outdated_stacks.discover_deps_stacks(root)
+            self.assertEqual([path.name for path in found], ["go"])
 
     def test_passes_ceiling_and_extra_args_to_mise(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -265,13 +257,14 @@ class OutdatedStacksTest(unittest.TestCase):
             self.assertEqual(kwargs["cwd"], stack)
             self.assertEqual(kwargs["env"]["MISE_CEILING_PATHS"], str((root / "stacks").resolve()))
 
-    def test_checks_dependencies_in_generated_tmp_stack_and_keeps_running_all_stacks(self) -> None:
+    def test_checks_dependencies_in_every_generated_tmp_stack(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "repo"
             git_fixture.copy_template(root)
 
             def fake_run(cmd: list[str], **kwargs: object) -> mock.Mock:
-                return mock.Mock(returncode=1 if cmd == ["mise", "run", "deps"] else 0)
+                is_astro_deps = cmd == ["mise", "run", "deps"] and kwargs["cwd"] == root / ".tmp" / "astro"
+                return mock.Mock(returncode=1 if is_astro_deps else 0)
 
             with (
                 mock.patch.dict("os.environ", {"MISE_PROJECT_ROOT": str(root)}),
@@ -287,15 +280,17 @@ class OutdatedStacksTest(unittest.TestCase):
                     (["mise", "outdated", "--bump"], root / "stacks" / "astro"),
                     (["mise", "run", "deps"], root / ".tmp" / "astro"),
                     (["mise", "outdated", "--bump"], root / "stacks" / "go"),
+                    (["mise", "run", "deps"], root / ".tmp" / "go"),
                     (["mise", "outdated", "--bump"], root / "stacks" / "phoenix"),
+                    (["mise", "run", "deps"], root / ".tmp" / "phoenix"),
                 ],
             )
-            deps_env = calls[1][2]
-            self.assertEqual(deps_env["MISE_CEILING_PATHS"], str((root / ".tmp").resolve()))
-            self.assertNotIn("MISE_PROJECT_ROOT", deps_env)
+            for _, _, env in calls[1::2]:
+                self.assertEqual(env["MISE_CEILING_PATHS"], str((root / ".tmp").resolve()))
+                self.assertNotIn("MISE_PROJECT_ROOT", env)
             self.assertTrue((root / ".tmp" / "astro" / "package.json").is_file())
-            self.assertTrue((root / ".tmp" / "astro" / ".mise" / "template.toml").is_file())
-            self.assertFalse((root / ".tmp" / "go").exists())
+            self.assertTrue((root / ".tmp" / "go" / "go.mod").is_file())
+            self.assertTrue((root / ".tmp" / "phoenix" / ".mise" / "template.toml").is_file())
 
 
 class CleanTaskTest(unittest.TestCase):

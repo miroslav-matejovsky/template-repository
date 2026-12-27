@@ -30,7 +30,8 @@ PROJECT_PATH = ".mise/template.toml"
 # Built by init from several parts or with the project name. A plain copy would be wrong, so
 # updates must never replace them.
 JOINED_FILES = (".gitignore", ".gitattributes")
-BUILT_FILES = (*JOINED_FILES, "README.md")
+NAMED_FILES = ("README.md", "go.mod")
+BUILT_FILES = (*JOINED_FILES, *NAMED_FILES)
 
 PROJECT_HEADER = """\
 # Files this project got from the template.

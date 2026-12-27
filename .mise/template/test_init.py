@@ -111,6 +111,9 @@ class ProjectTest(unittest.TestCase):
                 self.assertTrue(readme.startswith(f"# my-{stack}\n"), readme)
                 self.assertNotIn("{{", readme)
                 self.assertNotRegex((root / ".todo").read_text(encoding="utf-8"), r"(?m)^\s*[-*] ")
+        go_mod = (self.projects["go"] / "go.mod").read_text(encoding="utf-8")
+        self.assertTrue(go_mod.startswith("module example.com/my-go\n"), go_mod)
+        self.assertNotIn("{{", go_mod)
 
     def test_secrets_are_ignored_and_line_endings_fixed(self) -> None:
         for stack, root in self.projects.items():
@@ -148,6 +151,13 @@ class ProjectTest(unittest.TestCase):
         committed = ["rel/overlays/bin/server", "rel/overlays/bin/migrate.bat", "lib/app/doc/x.ex", "priv/static/robots.txt"]
         ignored = git_fixture.git(self.projects["phoenix"], "check-ignore", *generated, *committed).split()
         self.assertEqual(ignored, generated)
+
+    def test_go_versions_agree(self) -> None:
+        """`outdated-stacks --bump` raises only the versions in the mise file."""
+        root = self.projects["go"]
+        tools = tomllib.loads((root / ".mise/conf.d/go.toml").read_text(encoding="utf-8"))["tools"]
+        go_mod = (root / "go.mod").read_text(encoding="utf-8").splitlines()
+        self.assertIn(f"go {tools['go']}", go_mod)
 
     def test_astro_versions_agree(self) -> None:
         """`outdated-stacks --bump` raises only the versions in the mise file."""

@@ -26,7 +26,7 @@ skills, guides, and documentation in a project never mention it. The tests check
 - `[common]`: files in `stacks/common/`, for every project.
 - `[<stack>]`: files in `stacks/<stack>/`. Every file in `stacks/` must be listed.
 - `update`: replaced by `update-template`.
-- `keep`: copied once, then owned by the project. `README.md`, `.gitignore`, and
+- `keep`: copied once, then owned by the project. `README.md`, `go.mod`, `.gitignore`, and
   `.gitattributes` must be here, because `init` builds them.
 
 `template-check` fails when the list and the files differ. `init` writes the matching sections
@@ -41,7 +41,7 @@ to `.mise/template.toml` in the project.
    same file.
 2. Deletes all tracked files that are not shared. Files ignored by Git stay.
 3. Copies the files from `stacks/common/` and the stack. `.gitignore` and `.gitattributes` are
-   joined from all parts. `{{project}}` in `README.md` becomes the folder name.
+   joined from all parts. `{{project}}` in `README.md` and `go.mod` becomes the folder name.
 4. Writes `.mise/template.toml`.
 
 It does not commit. Before the first commit, `git restore . && git clean -fd` brings the copy
@@ -88,7 +88,7 @@ Defined in `.mise/config.toml`, with scripts in `.mise/template/`.
 | `generate` | Generates all stacks (or named stacks) into `.tmp/<stack>` for local inspection. |
 | `init` | Turns a fresh copy of this repository into a project. |
 | `template-check` | Validates Python syntax, TOML/JSON/JSONC configs, skill frontmatter, task shebangs and executable bits, LF line endings, the file list, and the `.claude/skills` symlink. Runs the unit tests, which build a project for every stack. |
-| `outdated-stacks` | Runs `mise outdated` in isolation for every stack that declares `[tools]` (pass `--bump` to raise tool versions), and generates stacks with dependency manifests into `.tmp/` to run `mise run deps`. |
+| `outdated-stacks` | Runs `mise outdated` in isolation for every stack that declares `[tools]` (pass `--bump` to raise tool versions), and generates each stack into `.tmp/` to run `mise run deps`. |
 
 Run `mise outdated --bump` for the tools of this repository itself.
 

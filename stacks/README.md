@@ -14,7 +14,7 @@ Every stack provides its tools and tasks in `.mise/conf.d/<stack>.toml` and a sk
 
 | Stack | Further tasks | Further files |
 | --- | --- | --- |
-| `go` | `tidy`, `vet`, `deadcode`, `arch-lint`, `run`, `vendor` | `.golangci.yml`, `.go-arch-lint.yml`, Claude Code settings |
+| `go` | `tidy`, `vet`, `deadcode`, `arch-lint`, `run`, `vendor` | `go.mod`, `.golangci.yml`, `.go-arch-lint.yml`, Claude Code settings |
 | `phoenix` | `setup`, `tidy`, `compile`, `audit`, `run`, `db-reset` | Skills `elixir`, `ecto`, and `liveview`, Claude Code settings |
 | `astro` | `setup`, `check`, `build`, `run` | Skill `typescript`, `biome.jsonc`, starter files (`package.json`, `tsconfig.json`, `astro.config.ts`, `vitest.config.ts`, start page with test), Claude Code settings |
 
@@ -43,6 +43,6 @@ mise run outdated-stacks
 mise run outdated-stacks --bump
 ```
 
-For stacks with a dependency manifest (such as `astro`), `outdated-stacks` generates the stack
-into `.tmp/` and runs its `deps` task. For `astro`, the tests report which versions in
-`biome.jsonc` and `package.json` must follow bumped tools.
+For each stack, `outdated-stacks` generates it into `.tmp/` and runs its `deps` task. For
+`go` and `astro`, the tests report which starter file versions (`go.mod`, `biome.jsonc`, and
+`package.json`) must follow bumped tools.
