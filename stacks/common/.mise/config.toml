@@ -1,5 +1,22 @@
-# Tools, variables, and tasks of this project.
-# Entries here win over .mise/conf.d/.
+# Project-specific mise configuration (tools, environment variables, and tasks).
+#
+# Why .mise/conf.d/ exists:
+#   Files in .mise/conf.d/ hold managed shared and stack defaults so updates can
+#   replace them cleanly without touching project configuration. Do not edit
+#   managed files in .mise/conf.d/ directly; override them here instead.
+#
+# Where to put project-specific mise files:
+#   - .mise/config.toml (this file): project tools, variables, tasks, and
+#     overrides of .mise/conf.d/ defaults. Committed to Git; never overwritten
+#     by updates.
+#   - .mise/conf.d/<name>.toml: optional extra config files if you want to split
+#     project settings (pick a name that does not collide with managed files).
+#   - .mise/config.local.toml: private, machine-specific settings ignored by
+#     Git. Copy .mise/config.local.toml.example to start.
+#   - .mise/tasks/<name>.py: project-specific executable task scripts.
+#
+# Precedence (later entries win):
+#   .mise/conf.d/*.toml (alphabetical) -> .mise/config.toml -> .mise/config.local.toml
 #
 # Pin another tool version:
 #   [tools]
