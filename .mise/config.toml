@@ -5,12 +5,17 @@ description = "Turn a fresh copy of this repository into a project: mise run ini
 raw = true
 run = "python -B .mise/template/init.py"
 
+[tasks.generate]
+description = "Generate all stacks into .tmp/ for local inspection"
+raw = true
+run = "python .mise/template/generate.py"
+
 [tasks.template-check]
 description = "Validate template configs, tasks, skills, and unit tests"
 run = "python .mise/template/check.py"
 
 [tasks.outdated-stacks]
-description = "Check or bump outdated tools across stacks/ (pass --bump to update)"
+description = "Check outdated tools and dependencies across stacks/ (pass --bump to update tools)"
 raw = true
 run = "python .mise/template/outdated_stacks.py"
 

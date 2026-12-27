@@ -30,7 +30,8 @@ PROJECT_PATH = ".mise/template.toml"
 # Built by init from several parts or with the project name. A plain copy would be wrong, so
 # updates must never replace them.
 JOINED_FILES = (".gitignore", ".gitattributes")
-BUILT_FILES = (*JOINED_FILES, "README.md")
+NAMED_FILES = ("README.md", "go.mod")
+BUILT_FILES = (*JOINED_FILES, *NAMED_FILES)
 
 PROJECT_HEADER = """\
 # Files this project got from the template.
@@ -120,9 +121,14 @@ def source_path(template_root: Path, section: str, relative: str) -> Path:
     return template_root / STACKS_DIR / section / relative
 
 
+def available_stacks(manifest: Mapping[str, Section]) -> list[str]:
+    """Return the stack section names in manifest order, excluding shared and common."""
+    return [name for name in manifest if name not in (SHARED, COMMON)]
+
+
 def resolve_sections(manifest: Mapping[str, Section], stacks: Sequence[str]) -> list[str]:
     """Return the sections of a project: shared, common, and each stack once."""
-    available = [name for name in manifest if name not in (SHARED, COMMON)]
+    available = available_stacks(manifest)
     if not stacks:
         raise ManifestError(f"name a stack: {', '.join(available)}")
     resolved = [name for name in (SHARED, COMMON) if name in manifest]

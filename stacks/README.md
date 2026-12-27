@@ -14,7 +14,7 @@ Every stack provides its tools and tasks in `.mise/conf.d/<stack>.toml` and a sk
 
 | Stack | Further tasks | Further files |
 | --- | --- | --- |
-| `go` | `tidy`, `vet`, `deadcode`, `arch-lint`, `run`, `vendor` | `.golangci.yml`, `.go-arch-lint.yml`, Claude Code settings |
+| `go` | `tidy`, `vet`, `deadcode`, `arch-lint`, `run`, `vendor` | `go.mod`, `.golangci.yml`, `.go-arch-lint.yml`, Claude Code settings |
 | `phoenix` | `setup`, `tidy`, `compile`, `audit`, `run`, `db-reset` | Skills `elixir`, `ecto`, and `liveview`, Claude Code settings |
 | `astro` | `setup`, `check`, `build`, `run` | Skill `typescript`, `biome.jsonc`, starter files (`package.json`, `tsconfig.json`, `astro.config.ts`, `vitest.config.ts`, start page with test), Claude Code settings |
 
@@ -32,14 +32,17 @@ empty `.mise/config.toml`, the `doctor` task, and the general part of `.gitignor
    `.gitattributes` contain only what the stack adds to `common/`.
 2. List each file in `template.toml` under `update` or `keep`.
 3. Run `mise run all`. The tests build a project for every stack and check the result.
+4. Run `mise run generate` to generate all stacks into `.tmp/` for local inspection.
 
-## Tool Versions
+## Tool and Dependency Versions
 
-Check or raise the pinned versions of all stacks:
+Check outdated tools and starter dependencies across all stacks, or raise pinned tool versions:
 
 ```sh
 mise run outdated-stacks
 mise run outdated-stacks --bump
 ```
 
-For `astro`, the tests then report which versions in `biome.jsonc` and `package.json` must follow.
+For each stack, `outdated-stacks` generates it into `.tmp/` and runs its `deps` task. For
+`go` and `astro`, the tests report which starter file versions (`go.mod`, `biome.jsonc`, and
+`package.json`) must follow bumped tools.

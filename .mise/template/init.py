@@ -20,6 +20,7 @@ from manifest import (
     COMMON,
     DEFAULTS_PATH,
     JOINED_FILES,
+    NAMED_FILES,
     PROJECT_PATH,
     SHARED,
     ManifestError,
@@ -32,7 +33,7 @@ from manifest import (
 from repository import RepositoryError, require_clean, run_git, write_file
 
 TOOL_DIR = ".mise/template"
-# Replaced by the folder name in the README.md of a new project.
+# Replaced by the folder name in files listed in NAMED_FILES.
 PROJECT_NAME = b"{{project}}"
 
 NEXT_STEPS = f"""\
@@ -117,22 +118,36 @@ def _delete_tool_files(root: Path, shared: Sequence[str]) -> None:
             folder.rmdir()
 
 
+def render_project_files(
+    template_root: Path,
+    manifest: Mapping[str, Section],
+    sections: Sequence[str],
+    project_name: str,
+) -> dict[str, ProjectFile]:
+    """Build all stack and generated files for a project, including .mise/template.toml."""
+    files = collect_files(template_root, manifest, sections)
+    encoded_name = project_name.encode("utf-8")
+    for path in NAMED_FILES:
+        if path in files:
+            named = files[path]
+            files[path] = ProjectFile(
+                named.content.replace(PROJECT_NAME, encoded_name), named.mode
+            )
+    file_list = format_manifest({name: manifest[name] for name in sections})
+    files[PROJECT_PATH] = ProjectFile(file_list.encode("utf-8"), 0o644)
+    return files
+
+
 def init_project(root: Path, stacks: Sequence[str], template_repo: str) -> list[str]:
     """Create the project in place and return its sections."""
     manifest = load_manifest(root / DEFAULTS_PATH)
     sections = resolve_sections(manifest, stacks)
     check_preconditions(root, template_repo)
-    files = collect_files(root, manifest, sections)
-    if "README.md" in files:
-        readme = files["README.md"]
-        name = root.resolve().name.encode("utf-8")
-        files["README.md"] = ProjectFile(readme.content.replace(PROJECT_NAME, name), readme.mode)
-    file_list = format_manifest({name: manifest[name] for name in sections})
+    files = render_project_files(root, manifest, sections, root.resolve().name)
 
     _delete_tool_files(root, manifest[SHARED].files)
     for path, file in files.items():
         write_file(root / path, file.content, file.mode)
-    write_file(root / PROJECT_PATH, file_list.encode("utf-8"), 0o644)
     return sections
 
 

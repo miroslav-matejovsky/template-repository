@@ -61,6 +61,7 @@ keep = [
   ".gitattributes",
   ".gitignore",
   ".go-arch-lint.yml",
+  "go.mod",
 ]
 
 [phoenix]
