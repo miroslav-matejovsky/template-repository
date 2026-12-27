@@ -15,7 +15,8 @@ Scripts used only inside this template repository via `.mise/config.toml`.
 - `repository.py`: Git and file helpers for the scripts here.
 - `git_fixture.py`: temporary Git repositories for tests.
 - `outdated_stacks.py`: runs `mise outdated` (with optional `--bump`) in isolation for
-  every stack under `stacks/` that declares `[tools]`.
+  every stack under `stacks/` that declares `[tools]`, and runs `mise run deps` in
+  `.tmp/<stack>` for stacks with a dependency manifest.
 - `test_generate.py`: tests generating stacks into `.tmp/`.
 - `test_init.py`: builds a project for every stack and inspects it.
 - `test_manifest.py`: unit tests for the file list.

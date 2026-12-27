@@ -34,13 +34,15 @@ empty `.mise/config.toml`, the `doctor` task, and the general part of `.gitignor
 3. Run `mise run all`. The tests build a project for every stack and check the result.
 4. Run `mise run generate` to generate all stacks into `.tmp/` for local inspection.
 
-## Tool Versions
+## Tool and Dependency Versions
 
-Check or raise the pinned versions of all stacks:
+Check outdated tools and starter dependencies across all stacks, or raise pinned tool versions:
 
 ```sh
 mise run outdated-stacks
 mise run outdated-stacks --bump
 ```
 
-For `astro`, the tests then report which versions in `biome.jsonc` and `package.json` must follow.
+For stacks with a dependency manifest (such as `astro`), `outdated-stacks` generates the stack
+into `.tmp/` and runs its `deps` task. For `astro`, the tests report which versions in
+`biome.jsonc` and `package.json` must follow bumped tools.

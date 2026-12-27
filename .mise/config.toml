@@ -15,7 +15,7 @@ description = "Validate template configs, tasks, skills, and unit tests"
 run = "python .mise/template/check.py"
 
 [tasks.outdated-stacks]
-description = "Check or bump outdated tools across stacks/ (pass --bump to update)"
+description = "Check outdated tools and dependencies across stacks/ (pass --bump to update tools)"
 raw = true
 run = "python .mise/template/outdated_stacks.py"
 
