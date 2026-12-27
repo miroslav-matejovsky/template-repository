@@ -19,7 +19,7 @@ from repository import list_files
 
 TEMPLATE_REPO = "https://github.com/example/tool.git"
 DEFAULTS = manifest.load_manifest(git_fixture.TOOL_ROOT / manifest.DEFAULTS_PATH)
-STACKS = [name for name in DEFAULTS if name not in (manifest.SHARED, manifest.COMMON)]
+STACKS = manifest.available_stacks(DEFAULTS)
 MARKDOWN_LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 
 

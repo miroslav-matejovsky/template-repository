@@ -85,6 +85,7 @@ Defined in `.mise/config.toml`, with scripts in `.mise/template/`.
 | Task | Behavior |
 | --- | --- |
 | `all` | Runs `clean` and `template-check`. |
+| `generate` | Generates all stacks (or named stacks) into `.tmp/<stack>` for local inspection. |
 | `init` | Turns a fresh copy of this repository into a project. |
 | `template-check` | Validates Python syntax, TOML/JSON/JSONC configs, skill frontmatter, task shebangs and executable bits, LF line endings, the file list, and the `.claude/skills` symlink. Runs the unit tests, which build a project for every stack. |
 | `outdated-stacks` | Runs `mise outdated` in isolation for every stack that declares `[tools]`. Pass `--bump` to raise versions. |

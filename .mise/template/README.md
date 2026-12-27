@@ -4,6 +4,8 @@ Scripts used only inside this template repository via `.mise/config.toml`.
 `mise run init` removes them from new projects.
 
 - `init.py`: turns a fresh copy of this repository into a project.
+- `generate.py`: generates all stacks (or named stacks) into `.tmp/<stack>` for local
+  inspection.
 - `update.py`: updates a project. Projects run it from a clone, so its path and its argument
   must not change.
 - `check.py`: validates Python syntax, TOML/JSON/JSONC configs, skill frontmatter,
@@ -14,6 +16,7 @@ Scripts used only inside this template repository via `.mise/config.toml`.
 - `git_fixture.py`: temporary Git repositories for tests.
 - `outdated_stacks.py`: runs `mise outdated` (with optional `--bump`) in isolation for
   every stack under `stacks/` that declares `[tools]`.
+- `test_generate.py`: tests generating stacks into `.tmp/`.
 - `test_init.py`: builds a project for every stack and inspects it.
 - `test_manifest.py`: unit tests for the file list.
 - `test_template.py`: unit tests for template validation, stack outdated checks, `clean`, and

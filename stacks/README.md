@@ -32,6 +32,7 @@ empty `.mise/config.toml`, the `doctor` task, and the general part of `.gitignor
    `.gitattributes` contain only what the stack adds to `common/`.
 2. List each file in `template.toml` under `update` or `keep`.
 3. Run `mise run all`. The tests build a project for every stack and check the result.
+4. Run `mise run generate` to generate all stacks into `.tmp/` for local inspection.
 
 ## Tool Versions
 
