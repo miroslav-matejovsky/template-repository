@@ -1,25 +1,25 @@
 # Backlog
 
-Open implementation and tuning work, grouped by subsystem.
-Completed, covered, and decision-only items do not belong here.
+This folder contains open implementation and tuning work. The index groups the items by subsystem.
+Do not add items that are completed, that other work covers, or that only need a decision.
 
-Each backlog item is a separate file in `work/backlog/`, containing the item's
-Effort, Value, and details, including anything it requires. This index only
-lists and links items; it does not repeat their details.
+Write each backlog item in a separate file in `work/backlog/`.
+The file contains the effort, the value, the details, and all requirements of the item.
+This index only lists the items and links to them. Do not repeat the details here.
 
-Each backlog item file is self-contained and has a yaml front matter section with the following fields:
+Each file is self-contained. It has a YAML front matter section with these fields:
 
 ```yaml
 value: "Low|Medium|High|Critical"
 effort: "S|M|L|XL"
 complexity: "trivial|easy|medium|hard"
-dependencies: "either other backlog items or external factors like new data or infrastructure requirements"
+dependencies: "other backlog items, or external factors such as new data or infrastructure"
 ```
 
 ## Top five next-work items
 
-| Rank | Item | Effort | Value |  Why next |
-| ---: | --- | :---: | :---: |  --- |
+| Rank | Item | Effort | Value | Why next |
+| ---: | --- | :---: | :---: | --- |
 
 ## Index
 

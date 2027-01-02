@@ -11,7 +11,7 @@ tasks, including those of the project's stack.
 | `doctor` | Placeholder for the project's own environment checks. Not part of `all`. |
 | `gcpr` | Git close pull request. After the pull request of `mirmat-wip` was merged and its remote branch deleted: switches to `main`, pulls, recreates `mirmat-wip` from `main`, and pushes it. Stops without changes if a precondition fails. |
 | `release` | Validates, tags, pushes, and publishes a semantic version as a GitHub release. |
-| `update-template` | Replaces the files listed under `update` in `.mise/template.toml`. |
+| `template:update` | Replaces the files listed under `update` in `.mise/template.toml`. |
 | `work` | Shows an overview of `work/`. `--detailed` lists items per category. Categories with more items than `--limit` (default `5`, `0` disables it) are summarized. |
 
 Stacks add their own tasks here, such as `test`.
@@ -37,7 +37,7 @@ task.
 Entries in `.mise/config.toml` win over `.mise/conf.d/`, and `.mise/config.local.toml` wins
 over both. A task in a TOML file wins over a script of the same name in this folder.
 
-Files in `.mise/conf.d/` hold managed shared and stack defaults so updates can replace them
+Files in `.mise/conf.d/` hold managed common and stack defaults so updates can replace them
 without touching `.mise/config.toml`. Put project-specific settings in `.mise/config.toml` (or
 extra `.mise/conf.d/<name>.toml` files that do not collide with managed ones) and
 machine-specific settings in `.mise/config.local.toml`.

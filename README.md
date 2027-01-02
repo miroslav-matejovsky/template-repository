@@ -30,7 +30,7 @@ agent skills, linters, and [mise](https://mise.jdx.dev/) tasks, and nothing it d
 ## Update a Project
 
 ```sh
-mise run update-template
+mise run template:update
 ```
 
 Replaces the files listed under `update` in the project's `.mise/template.toml`, such as
@@ -45,7 +45,7 @@ touched. Move a line from one list to the other to change that. Review the resul
 - [Phoenix setup](docs/phoenix.md): how to create a Phoenix application in a new project.
 - [Astro setup](docs/astro.md): how to continue from the Astro start page, and how to use
   TypeScript scripts.
-- [Tasks](.mise/tasks/README.md): the tasks every project gets.
+- [Tasks](stacks/common/.mise/tasks/README.md): the tasks every project gets.
 
 ## How to use the work folder for agentic development
 

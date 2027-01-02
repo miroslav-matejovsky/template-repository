@@ -1,7 +1,7 @@
 # Development tooling
 
-How this repository sets up projects and how to maintain it. The tasks that every project
-gets are described in [`.mise/tasks/README.md`](../.mise/tasks/README.md).
+How this repository configures projects and how to maintain it. The tasks that every project
+gets are described in [`stacks/common/.mise/tasks/README.md`](../stacks/common/.mise/tasks/README.md).
 
 ## Three kinds of files
 
@@ -14,7 +14,7 @@ gets are described in [`.mise/tasks/README.md`](../.mise/tasks/README.md).
 Shared files are used here and in every project. They must not refer to stack or tool files.
 
 Daily work in a project must not involve the template. Only `.mise/template.toml`,
-`.mise/conf.d/00-shared.toml`, and the `update-template` task know about it. `AGENTS.md`,
+`.mise/conf.d/00-common.toml`, and the `template:update` task know about it. `AGENTS.md`,
 skills, guides, and documentation in a project never mention it. The tests check both rules.
 
 ## File list
@@ -25,11 +25,11 @@ skills, guides, and documentation in a project never mention it. The tests check
   file.
 - `[common]`: files in `stacks/common/`, for every project.
 - `[<stack>]`: files in `stacks/<stack>/`. Every file in `stacks/` must be listed.
-- `update`: replaced by `update-template`.
+- `update`: replaced by `template:update`.
 - `keep`: copied once, then owned by the project. `README.md`, `go.mod`, `.gitignore`, and
   `.gitattributes` must be here, because `init` builds them.
 
-`template-check` fails when the list and the files differ. `init` writes the matching sections
+`validate` fails when the list and the files differ. `init` writes the matching sections
 to `.mise/template.toml` in the project.
 
 ## Creating a project
@@ -49,10 +49,10 @@ back.
 
 ## Updating a project
 
-`mise run update-template` in a project clones this repository and runs
-`.mise/template/update.py` from the clone. The project only has a small starter script, so
+`mise run template:update` in a project clones this repository and runs
+`.mise/tasks/.lib/update.py` from the clone. The project has only a small starter script, so
 the latest update rules always apply. The path of `update.py` and its single argument, the
-project folder, must not change. Every existing project depends on them.
+project folder, must not change. Every project depends on them.
 
 The project's `.mise/template.toml` decides what happens:
 
@@ -80,27 +80,38 @@ Useful in a project:
 
 ## Tasks of this repository
 
-Defined in `.mise/config.toml`, with scripts in `.mise/template/`.
+Root `.mise/config.toml` declares `[tools]`, `[tasks.default]`, `[tasks.all]`, and
+`[tasks.doctor]`. Mise discovers all other repository tasks from `.mise/tasks/`. Helper modules
+and unit tests live in `.mise/tasks/.lib/`, which mise ignores.
 
 | Task | Behavior |
 | --- | --- |
-| `all` | Runs `clean` and `template-check`. |
+| `all` | Runs `clean` and `validate`. |
+| `clean` | Removes `.test-results`, `.cache`, `site`, `bin`, and `.exe` files. |
+| `doctor` | Runs `outdated` to check tools and stack dependencies. Not part of `all`. |
+| `gcpr` | Recreates `mirmat-wip` from `main` after its pull request merges. |
 | `generate` | Generates all stacks (or named stacks) into `.tmp/<stack>` for local inspection. |
 | `init` | Turns a fresh copy of this repository into a project. |
-| `template-check` | Validates Python syntax, TOML/JSON/JSONC configs, skill frontmatter, task shebangs and executable bits, LF line endings, the file list, and the `.claude/skills` symlink. Runs the unit tests, which build a project for every stack. |
-| `outdated-stacks` | Runs `mise outdated` in isolation for every stack that declares `[tools]` (pass `--bump` to raise tool versions), and generates each stack into `.tmp/` to run `mise run deps`. |
+| `outdated` | Runs `mise outdated` in isolation for every stack that declares `[tools]` (pass `--bump` to raise tool versions), and generates each stack into `.tmp/` to run `mise run deps`. |
+| `validate` | Validates Python syntax, TOML/JSON/JSONC configs, skill frontmatter, task shebangs and execute permissions, root `.mise/` layout, LF line endings, the file list, and the `.claude/skills` symlink. Runs the unit tests, which build a project for every stack. |
+| `work` | Shows an overview of `work/`. |
 
 Run `mise outdated --bump` for the tools of this repository itself.
 
 ## mise configuration
 
-- `.mise/config.toml` belongs to one repository. Here it holds the tasks above. In a project
-  it holds the project's own settings.
-- `.mise/conf.d/00-shared.toml` is shared: Python version, template address, default task.
-- `.mise/conf.d/<stack>.toml` exists only in projects.
+This repository and projects own separate `.mise/` folders:
 
-mise reads `conf.d/` by name, and later files win. The prefix `00-` therefore lets stacks
-override shared settings. `.mise/config.toml` wins over all of `conf.d/`.
+- Root `.mise/` belongs only to this repository. It contains only `.mise/config.toml` and
+  `.mise/tasks/`, with no `.mise/conf.d/`.
+- Project base settings live in `stacks/common/.mise/`. That folder contains
+  `.mise/conf.d/00-common.toml` (Python version, template address, default task),
+  `.mise/config.toml`, `.mise/config.local.toml.example`, and the base project task scripts.
+- Stack settings live in `stacks/<stack>/.mise/conf.d/<stack>.toml` and
+  `stacks/<stack>/.mise/tasks/`.
+
+In a project, mise reads `conf.d/` by name, and later files win. The prefix `00-` lets stacks
+override common settings. `.mise/config.toml` wins over all of `conf.d/`.
 
 ## Line endings
 

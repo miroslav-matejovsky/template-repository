@@ -1,16 +1,20 @@
 # Issues
 
-Observed defects awaiting a fix. One issue per file. These are confirmed wrong behaviors
-seen in real captures or demonstrated by code review and focused tests, distinct from the
-optional enhancements in
-[`../backlog/`](../backlog/README.md).
+This folder contains observed defects that are not fixed yet. Write one issue in each file.
 
-A file may also record a defect found by reading the code that no capture has shown
-yet. Its **Status** says so, and its fix direction names the verification the fix
-still owes. A data-only investigation may leave exact code localization to the fix
-when the captured behavior already proves the defect.
+An issue is a confirmed wrong behavior. Real captures show it, or a code review and focused
+tests demonstrate it. Optional enhancements are not issues. Write them in the
+[backlog](../backlog/README.md).
 
-Each file is self-contained and has a yaml front matter section with the following fields:
+You can also record a defect that you found in the code, but that no capture shows yet:
+
+- Set the `status` field to `Awaiting reproduction`.
+- In the fix direction, name the verification that the fix must still get.
+
+Sometimes the captured behavior already proves the defect. An investigation can then use only
+data, and the fix can find the exact code location.
+
+Each file is self-contained. It has a YAML front matter section with these fields:
 
 ```yaml
 status: "Observed|Awaiting reproduction"
@@ -19,17 +23,17 @@ complexity: "trivial|easy|medium|hard"
 severity: "trivial|minor|major|critical"
 ```
 
-Then the file continues with the detailed description of the defect:
+After the front matter, describe the defect in detail:
 
-- **Area** - the subsystem that owns the defect.
-- **Symptom** - what was observed, with the capture path and log/issue excerpts that
-  prove it.
-- **Root cause** - the code path at fault, cited by `file` and function.
-- **Impact** - who or what it breaks, and when.
-- **Fix direction** - the intended remedy, not a committed design.
+- **Area**: the subsystem that owns the defect.
+- **Symptom**: the behavior that you observed. Include the capture path and the log or issue
+  excerpts that prove it.
+- **Root cause**: the code path that causes the defect. Cite the `file` and the function.
+- **Impact**: who or what the defect breaks, and when.
+- **Fix direction**: the intended remedy. It is not a committed design.
 
-Remove a file when its code fix is implemented. Track any still-needed live
-verification as a direct action in the root `.todo` file.
+When the code fix is implemented, remove the file. If live verification is still necessary, add
+it as a direct action to the root `.todo` file.
 
 ## Open issues
 

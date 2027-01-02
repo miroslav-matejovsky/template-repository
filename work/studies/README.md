@@ -1,20 +1,23 @@
 # Studies
 
-Evidence-backed examinations of the repository, running system, architecture, tooling,
-or development approach at a specific point in time.
+A study is an evidence-based examination at a specific point in time. Its subject can be the
+repository, the live system, the architecture, the tooling, or the development approach.
 
-A study gathers evidence, records findings, and may produce decisions, recommendations,
-backlog items, or follow-up work. Studies do not require a fixed structure, but every
-conclusion must be traceable to documented evidence.
-Keep diagrams in readable plain-text form (Unicode characters are allowed when they improve clarity).
+A study collects evidence and records findings. It can also give decisions, recommendations,
+backlog items, or follow-up work. A fixed structure is not necessary, but the reader must be able
+to trace every conclusion to documented evidence.
 
-Each study has its own folder under `work/studies/`. The folder `README.md` is the
-authoritative record.
-`summary.md` file captures the key findings and conclusions of the study in a concise and understandable manner.
-`open-questions.md` file captures the questions in simple words that need to be answered.
-Questions are listed with provided context, recommendations and why they are important.
-`plan.md` file captures the proposed approach to address the open questions and achieve the study's objectives.
-In this stage the plan is not defined in detail; it serves as a high-level guide to address the open questions and achieve the study's objectives.
+Draw diagrams in readable plain text. You can use Unicode characters if they make the diagram
+clearer.
+
+Each study has its own folder in `work/studies/` with these files:
+
+- `README.md` is the authoritative record.
+- `summary.md` gives the key findings and conclusions. Keep it short and easy to understand.
+- `open-questions.md` lists the questions that need an answer. Use simple words. For each
+  question, give the context, a recommendation, and the reason why the question is important.
+- `plan.md` gives the proposed approach to answer the open questions and achieve the study
+  objectives. At this stage, the plan is only a high-level guide without details.
 
 ```text
 studies/

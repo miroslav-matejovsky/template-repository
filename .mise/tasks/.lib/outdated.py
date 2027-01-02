@@ -80,7 +80,7 @@ def run_outdated(root: Path, extra_args: Sequence[str]) -> int:
     deps_stacks = {path.name: path for path in discover_deps_stacks(root)}
     stack_names = sorted(set(tool_stacks) | set(deps_stacks), key=str.lower)
     if not stack_names:
-        print("outdated-stacks: no stacks with [tools] or [tasks.deps] found")
+        print("outdated: no stacks with [tools] or [tasks.deps] found")
         return 0
 
     stacks_dir = root / "stacks"
@@ -118,7 +118,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         return run_outdated(project_root(), args)
     except (ManifestError, RepositoryError, OSError) as error:
-        print(f"outdated-stacks: {error}", file=sys.stderr)
+        print(f"outdated: {error}", file=sys.stderr)
         return 1
 
 

@@ -181,7 +181,7 @@ class UpdateTest(unittest.TestCase):
         error = io.StringIO()
         with contextlib.redirect_stderr(error):
             self.assertEqual(update.main([str(self.project)], template_root=self.template), 1)
-        self.assertTrue(error.getvalue().startswith("update-template: "), error.getvalue())
+        self.assertTrue(error.getvalue().startswith("template:update: "), error.getvalue())
         self.assertIn(message, error.getvalue())
         self.assertEqual(git_fixture.git(self.project, "status", "--porcelain"), before)
         self.assertNotIn("New rule", self._read("AGENTS.md"))
@@ -207,8 +207,13 @@ class UpdateTest(unittest.TestCase):
         self._create_project()
         self._replace(
             self.project, manifest.PROJECT_PATH,
-            '[common]\nupdate = []\nkeep = [\n  ".gitattributes",\n  ".gitignore",\n',
-            '[common]\nupdate = [\n  ".gitignore",\n]\nkeep = [\n  ".gitattributes",\n',
+            '[common]\nupdate = [\n  ".mise/conf.d/00-common.toml",\n',
+            '[common]\nupdate = [\n  ".gitignore",\n  ".mise/conf.d/00-common.toml",\n',
+        )
+        self._replace(
+            self.project, manifest.PROJECT_PATH,
+            'keep = [\n  ".gitattributes",\n  ".gitignore",\n  ".mise/config.local.toml.example",\n',
+            'keep = [\n  ".gitattributes",\n  ".mise/config.local.toml.example",\n',
         )
         git_fixture.commit_all(self.project, "ignore")
         self._assert_refused("must be under 'keep'")
@@ -234,7 +239,7 @@ class StarterTest(unittest.TestCase):
             **variables,
         }
         return subprocess.run(
-            [sys.executable, "-B", str(project / ".mise/tasks/update-template.py")],
+            [sys.executable, "-B", str(project / ".mise/tasks/template/update.py")],
             cwd=project, env=environment, check=False, capture_output=True, text=True, encoding="utf-8",
         )
 
@@ -251,7 +256,7 @@ class StarterTest(unittest.TestCase):
             self.assertEqual((result.returncode, result.stderr), (0, ""))
             self.assertIn("nothing to update", result.stdout)
 
-            for path in ("AGENTS.md", ".mise/tasks/update-template.py"):
+            for path in ("AGENTS.md", "stacks/common/.mise/tasks/template/update.py"):
                 with (template / path).open("a", encoding="utf-8", newline="\n") as file:
                     file.write("# new\n")
             git_fixture.commit_all(template, "change")
@@ -261,21 +266,22 @@ class StarterTest(unittest.TestCase):
             self.assertIn("git diff", result.stdout)
             self.assertEqual(
                 git_fixture.git(project, "status", "--porcelain").split(),
-                ["M", ".mise/tasks/update-template.py", "M", "AGENTS.md"],
+                ["M", ".mise/tasks/template/update.py", "M", "AGENTS.md"],
             )
 
     def test_stops_before_cloning(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / "project"
             git_fixture.copy_template(project)
-            result = self._run(project, TEMPLATE_REPO="file:///does/not/exist", TEMPLATE_BRANCH="main")
-            self.assertEqual(result.returncode, 1)
-            self.assertIn(".mise/template.toml is missing", result.stderr)
-
             init.init_project(project, ["go"], TEMPLATE_REPO)
             result = self._run(project, TEMPLATE_REPO="", TEMPLATE_BRANCH="main")
             self.assertEqual(result.returncode, 1)
             self.assertIn("TEMPLATE_REPO", result.stderr)
+
+            (project / manifest.PROJECT_PATH).unlink()
+            result = self._run(project, TEMPLATE_REPO="file:///does/not/exist", TEMPLATE_BRANCH="main")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(".mise/template.toml is missing", result.stderr)
 
     def test_reports_a_failed_clone(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -285,7 +291,7 @@ class StarterTest(unittest.TestCase):
             missing = (Path(tmp) / "missing").as_uri()
             result = self._run(project, TEMPLATE_REPO=missing, TEMPLATE_BRANCH="main")
             self.assertEqual(result.returncode, 1)
-            self.assertIn("update-template: cannot clone", result.stderr)
+            self.assertIn("template:update: cannot clone", result.stderr)
             self.assertNotIn("Traceback", result.stderr)
 
 
