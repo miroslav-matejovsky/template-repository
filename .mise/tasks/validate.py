@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / ".lib"))
-import check  # noqa: E402
+import validate  # noqa: E402
 
 if __name__ == "__main__":
-    raise SystemExit(check.main())
+    raise SystemExit(validate.main())

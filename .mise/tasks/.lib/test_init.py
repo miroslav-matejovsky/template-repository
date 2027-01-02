@@ -11,11 +11,11 @@ import tomllib
 import unittest
 from unittest import mock
 
-import check
 import git_fixture
 import init
 import manifest
 from repository import list_files
+import validate
 
 TEMPLATE_REPO = "https://github.com/example/tool.git"
 DEFAULTS = manifest.load_manifest(git_fixture.TOOL_ROOT / manifest.DEFAULTS_PATH)
@@ -52,7 +52,7 @@ class ProjectTest(unittest.TestCase):
             for path in list_files(root):
                 if path.endswith((".md", ".toml", ".py")):
                     text = (root / path).read_text(encoding="utf-8")
-                    for word in ("stacks/", "outdated-stacks", "template-check"):
+                    for word in ("stacks/", "mise run outdated", "mise run validate"):
                         with self.subTest(stack=stack, file=path, word=word):
                             self.assertNotIn(word, text)
 
@@ -87,7 +87,7 @@ class ProjectTest(unittest.TestCase):
                     if path.endswith(".toml"):
                         tomllib.loads((root / path).read_text(encoding="utf-8"))
                     elif path.endswith((".json", ".jsonc")):
-                        check.read_json(root / path)
+                        validate.read_json(root / path)
 
     @unittest.skipIf(sys.platform == "win32", "permissions and links are POSIX-only")
     def test_tasks_are_executable_and_skills_are_linked(self) -> None:
@@ -154,24 +154,24 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(ignored, generated)
 
     def test_go_versions_agree(self) -> None:
-        """`outdated-stacks --bump` raises only the versions in the mise file."""
+        """`outdated --bump` raises only the versions in the mise file."""
         root = self.projects["go"]
         tools = tomllib.loads((root / ".mise/conf.d/go.toml").read_text(encoding="utf-8"))["tools"]
         go_mod = (root / "go.mod").read_text(encoding="utf-8").splitlines()
         self.assertIn(f"go {tools['go']}", go_mod)
 
     def test_astro_versions_agree(self) -> None:
-        """`outdated-stacks --bump` raises only the versions in the mise file."""
+        """`outdated --bump` raises only the versions in the mise file."""
         root = self.projects["astro"]
         tools = tomllib.loads((root / ".mise/conf.d/astro.toml").read_text(encoding="utf-8"))["tools"]
-        packages = check.read_json(root / "package.json")["devDependencies"]
-        schema = check.read_json(root / "biome.jsonc")["$schema"]
+        packages = validate.read_json(root / "package.json")["devDependencies"]
+        schema = validate.read_json(root / "biome.jsonc")["$schema"]
         self.assertEqual(schema, f"https://biomejs.dev/schemas/{tools['biome']}/schema.json")
         self.assertEqual(packages["@types/node"].lstrip("^").split(".")[0], tools["node"].split(".")[0])
 
     def test_astro_formatter_leaves_shared_files_alone(self) -> None:
         """Biome formats JSON and Markdown too. It must not change files that updates replace."""
-        includes = check.read_json(self.projects["astro"] / "biome.jsonc")["files"]["includes"]
+        includes = validate.read_json(self.projects["astro"] / "biome.jsonc")["files"]["includes"]
         self.assertEqual(includes, ["**", "!.*", "!**/*.md"])
         formatted = (".css", ".html", ".js", ".json", ".jsonc", ".ts", ".yaml", ".yml")
         for name in (manifest.SHARED, manifest.COMMON):

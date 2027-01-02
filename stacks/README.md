@@ -40,10 +40,10 @@ Every stack provides its tools and tasks in `.mise/conf.d/<stack>.toml` and a sk
 Check outdated tools and starter dependencies across all stacks, or raise pinned tool versions:
 
 ```sh
-mise run outdated-stacks
-mise run outdated-stacks --bump
+mise run outdated
+mise run outdated --bump
 ```
 
-For each stack, `outdated-stacks` generates it into `.tmp/` and runs its `deps` task. For
+For each stack, `outdated` generates it into `.tmp/` and runs its `deps` task. For
 `go` and `astro`, the tests report which starter file versions (`go.mod`, `biome.jsonc`, and
 `package.json`) must follow bumped tools.

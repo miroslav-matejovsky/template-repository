@@ -29,7 +29,7 @@ skills, guides, and documentation in a project never mention it. The tests check
 - `keep`: copied once, then owned by the project. `README.md`, `go.mod`, `.gitignore`, and
   `.gitattributes` must be here, because `init` builds them.
 
-`template-check` fails when the list and the files differ. `init` writes the matching sections
+`validate` fails when the list and the files differ. `init` writes the matching sections
 to `.mise/template.toml` in the project.
 
 ## Creating a project
@@ -86,13 +86,13 @@ in `.mise/tasks/.lib/`, which mise ignores.
 
 | Task | Behavior |
 | --- | --- |
-| `all` | Runs `clean` and `template-check`. |
+| `all` | Runs `clean` and `validate`. |
 | `clean` | Removes `.test-results`, `.cache`, `site`, `bin`, and `.exe` files. |
 | `gcpr` | Recreates `mirmat-wip` from `main` after its pull request merges. |
 | `generate` | Generates all stacks (or named stacks) into `.tmp/<stack>` for local inspection. |
 | `init` | Turns a fresh copy of this repository into a project. |
-| `outdated-stacks` | Runs `mise outdated` in isolation for every stack that declares `[tools]` (pass `--bump` to raise tool versions), and generates each stack into `.tmp/` to run `mise run deps`. |
-| `template-check` | Validates Python syntax, TOML/JSON/JSONC configs, skill frontmatter, task shebangs and execute permissions, root `.mise/` layout, LF line endings, the file list, and the `.claude/skills` symlink. Runs the unit tests, which build a project for every stack. |
+| `outdated` | Runs `mise outdated` in isolation for every stack that declares `[tools]` (pass `--bump` to raise tool versions), and generates each stack into `.tmp/` to run `mise run deps`. |
+| `validate` | Validates Python syntax, TOML/JSON/JSONC configs, skill frontmatter, task shebangs and execute permissions, root `.mise/` layout, LF line endings, the file list, and the `.claude/skills` symlink. Runs the unit tests, which build a project for every stack. |
 | `work` | Shows an overview of `work/`. |
 
 Run `mise outdated --bump` for the tools of this repository itself.

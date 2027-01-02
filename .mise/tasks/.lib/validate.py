@@ -253,11 +253,11 @@ def main() -> int:
     root = project_root()
     errors = validate_repo(root)
     if errors:
-        print("template-check: validation errors found:")
+        print("validate: validation errors found:")
         for error in errors:
             print(f"  - {error}")
         return 1
-    print("template-check: static checks passed")
+    print("validate: static checks passed")
     if not run_unit_tests(root / ".mise" / "tasks" / ".lib"):
         return 1
     return 0

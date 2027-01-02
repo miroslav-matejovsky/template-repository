@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / ".lib"))
-import outdated_stacks  # noqa: E402
+import outdated  # noqa: E402
 
 if __name__ == "__main__":
-    raise SystemExit(outdated_stacks.main())
+    raise SystemExit(outdated.main())

@@ -9,13 +9,13 @@ new projects.
   inspection.
 - `update.py`: updates a project. Projects run it from a clone, so its path and its argument
   must not change.
-- `check.py`: validates Python syntax, TOML/JSON/JSONC configs, skill frontmatter,
+- `validate.py`: validates Python syntax, TOML/JSON/JSONC configs, skill frontmatter,
   mise task shebangs and execute permissions, root `.mise/` layout, LF line endings, the file
   list, `.claude/skills` symlink, and runs unit tests.
 - `manifest.py`: reads and checks the file list in `stacks/template.toml`.
 - `repository.py`: Git and file helpers for the scripts here.
 - `git_fixture.py`: temporary Git repositories for tests.
-- `outdated_stacks.py`: runs `mise outdated` (with optional `--bump`) in isolation for
+- `outdated.py`: runs `mise outdated` (with optional `--bump`) in isolation for
   every stack under `stacks/` that declares `[tools]`, and runs `mise run deps` in
   `.tmp/<stack>` for every stack that declares `[tasks.deps]`.
 - `test_generate.py`: tests stack generation into `.tmp/`.

@@ -15,9 +15,9 @@ COMMON_TASKS_DIR = LIB_DIR.parents[2] / "stacks" / "common" / ".mise" / "tasks"
 if str(LIB_DIR) not in sys.path:
     sys.path.insert(0, str(LIB_DIR))
 
-import check  # noqa: E402
 import git_fixture  # noqa: E402
-import outdated_stacks  # noqa: E402
+import outdated  # noqa: E402
+import validate  # noqa: E402
 
 
 def _load_module(path: Path, name: str) -> ModuleType:
@@ -52,14 +52,14 @@ class StripJsoncCommentsTest(unittest.TestCase):
           "star": "/* keep */"
         }
         """
-        parsed = check.parse_jsonc(raw)
+        parsed = validate.parse_jsonc(raw)
         self.assertEqual(parsed["url"], "https://example.com//keep")
         self.assertTrue(parsed["inline"])
         self.assertEqual(parsed["star"], "/* keep */")
 
 
 class ValidateRepoTest(unittest.TestCase):
-    """Verify check.validate_repo catches structural and syntax defects."""
+    """Verify validate.validate_repo catches structural and syntax defects."""
 
     def _build_valid_repo(self, root: Path) -> None:
         (root / ".mise" / "tasks" / ".lib").mkdir(parents=True)
@@ -124,7 +124,7 @@ class ValidateRepoTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._build_valid_repo(root)
-            errors = check.validate_repo(root)
+            errors = validate.validate_repo(root)
             self.assertEqual(errors, [])
 
     def test_detects_unlisted_stack_file(self) -> None:
@@ -132,7 +132,7 @@ class ValidateRepoTest(unittest.TestCase):
             root = Path(tmp)
             self._build_valid_repo(root)
             (root / "stacks" / "go" / "extra.yml").write_text("a: 1\n", encoding="utf-8")
-            errors = check.validate_repo(root)
+            errors = validate.validate_repo(root)
             self.assertEqual(len(errors), 1, errors)
             self.assertIn("stacks/go/extra.yml", errors[0])
 
@@ -143,7 +143,7 @@ class ValidateRepoTest(unittest.TestCase):
             for name in ("go", "common"):
                 (root / "stacks" / name).mkdir(exist_ok=True)
                 (root / "stacks" / name / "README.md").write_text("# Clash\n", encoding="utf-8")
-            errors = check.validate_repo(root)
+            errors = validate.validate_repo(root)
             self.assertTrue(any("stacks/go/README.md: remove" in err for err in errors), errors)
             self.assertFalse(any("stacks/common/README.md: remove" in err for err in errors), errors)
 
@@ -153,7 +153,7 @@ class ValidateRepoTest(unittest.TestCase):
             self._build_valid_repo(root)
             (root / "notes.md").write_bytes(b"# Notes\r\n")
             (root / "image.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00")
-            errors = check.validate_repo(root)
+            errors = validate.validate_repo(root)
             self.assertEqual(len(errors), 1, errors)
             self.assertIn("notes.md", errors[0])
 
@@ -164,7 +164,7 @@ class ValidateRepoTest(unittest.TestCase):
             (root / "stacks" / "go" / ".mise" / "conf.d" / "go.toml").write_text(
                 "[tools\ngo = 1\n", encoding="utf-8",
             )
-            errors = check.validate_repo(root)
+            errors = validate.validate_repo(root)
             self.assertTrue(any("go.toml" in err for err in errors))
 
     def test_allows_json_comments_only_where_tools_accept_them(self) -> None:
@@ -174,7 +174,7 @@ class ValidateRepoTest(unittest.TestCase):
             for name in ("tsconfig.json", "biome.jsonc", "package.json"):
                 (root / "stacks" / "go" / name).write_text('{\n  // reason\n  "a": 1\n}\n', encoding="utf-8")
             (root / "stacks" / "go" / "broken.jsonc").write_text("{\n", encoding="utf-8")
-            errors = [error for error in check.validate_repo(root) if "invalid JSON" in error]
+            errors = [error for error in validate.validate_repo(root) if "invalid JSON" in error]
             self.assertEqual(len(errors), 2, errors)
             self.assertIn("stacks/go/broken.jsonc", errors[0])
             self.assertIn("stacks/go/package.json", errors[1])
@@ -186,7 +186,7 @@ class ValidateRepoTest(unittest.TestCase):
             (root / "stacks" / "go" / ".agents" / "skills" / "go" / "SKILL.md").write_text(
                 "---\nname: wrong\ndescription: Mismatched.\n---\n", encoding="utf-8",
             )
-            errors = check.validate_repo(root)
+            errors = validate.validate_repo(root)
             self.assertTrue(any("SKILL.md" in err and "name" in err for err in errors))
 
     def test_detects_crlf_and_missing_shebang_in_task(self) -> None:
@@ -195,7 +195,7 @@ class ValidateRepoTest(unittest.TestCase):
             self._build_valid_repo(root)
             task = root / ".mise" / "tasks" / "sample.py"
             task.write_bytes(b"print('no shebang')\r\n")
-            errors = check.validate_repo(root)
+            errors = validate.validate_repo(root)
             self.assertTrue(any("shebang" in err for err in errors))
             self.assertTrue(any("LF" in err for err in errors))
 
@@ -207,7 +207,7 @@ class ValidateRepoTest(unittest.TestCase):
             self._build_valid_repo(root)
             task = root / ".mise" / "tasks" / "sample.py"
             task.chmod(stat.S_IRUSR | stat.S_IWUSR)
-            errors = check.validate_repo(root)
+            errors = validate.validate_repo(root)
             self.assertTrue(any("executable" in err for err in errors))
 
     def test_checks_nested_mise_tasks(self) -> None:
@@ -218,7 +218,7 @@ class ValidateRepoTest(unittest.TestCase):
             nested.parent.mkdir(parents=True)
             nested.write_text("print('no shebang')\n", encoding="utf-8")
             nested.chmod(stat.S_IRUSR | stat.S_IWUSR)
-            errors = check.validate_repo(root)
+            errors = validate.validate_repo(root)
             self.assertTrue(any("group/nested.py" in err and "shebang" in err for err in errors), errors)
             if sys.platform != "win32":
                 self.assertTrue(any("group/nested.py" in err and "executable" in err for err in errors), errors)
@@ -228,7 +228,7 @@ class ValidateRepoTest(unittest.TestCase):
             root = Path(tmp)
             self._build_valid_repo(root)
             (root / ".mise" / "conf.d").mkdir()
-            errors = check.validate_repo(root)
+            errors = validate.validate_repo(root)
             self.assertTrue(any(".mise/conf.d" in err for err in errors), errors)
 
     def test_detects_duplicate_skill_names(self) -> None:
@@ -241,7 +241,7 @@ class ValidateRepoTest(unittest.TestCase):
                 "---\nname: go\ndescription: Duplicate Go skill.\n---\n",
                 encoding="utf-8",
             )
-            errors = check.validate_repo(root)
+            errors = validate.validate_repo(root)
             self.assertTrue(any("duplicate skill" in err for err in errors))
 
 
@@ -259,7 +259,7 @@ class OutdatedStacksTest(unittest.TestCase):
             (root / "stacks" / "tasks-only" / ".mise" / "conf.d" / "tasks.toml").write_text(
                 '[tasks.run]\nrun = "echo run"\n', encoding="utf-8",
             )
-            found = outdated_stacks.discover_tool_stacks(root)
+            found = outdated.discover_tool_stacks(root)
             self.assertEqual([path.name for path in found], ["go"])
 
     def test_discovers_only_stacks_with_deps_task(self) -> None:
@@ -277,7 +277,7 @@ class OutdatedStacksTest(unittest.TestCase):
                 '[tools]\nnode = "26.15.1"\n', encoding="utf-8",
             )
 
-            found = outdated_stacks.discover_deps_stacks(root)
+            found = outdated.discover_deps_stacks(root)
             self.assertEqual([path.name for path in found], ["go"])
 
     def test_passes_ceiling_and_extra_args_to_mise(self) -> None:
@@ -289,8 +289,8 @@ class OutdatedStacksTest(unittest.TestCase):
                 '[tools]\ngo = "1.27.5"\n', encoding="utf-8",
             )
             fake_result = mock.Mock(returncode=0)
-            with mock.patch("outdated_stacks.subprocess.run", return_value=fake_result) as run_mock:
-                rc = outdated_stacks.run_outdated(root, ["--bump"])
+            with mock.patch("outdated.subprocess.run", return_value=fake_result) as run_mock:
+                rc = outdated.run_outdated(root, ["--bump"])
             self.assertEqual(rc, 0)
             run_mock.assert_called_once()
             args, kwargs = run_mock.call_args
@@ -309,9 +309,9 @@ class OutdatedStacksTest(unittest.TestCase):
 
             with (
                 mock.patch.dict("os.environ", {"MISE_PROJECT_ROOT": str(root)}),
-                mock.patch("outdated_stacks.subprocess.run", side_effect=fake_run) as run_mock,
+                mock.patch("outdated.subprocess.run", side_effect=fake_run) as run_mock,
             ):
-                rc = outdated_stacks.run_outdated(root, ["--bump"])
+                rc = outdated.run_outdated(root, ["--bump"])
 
             self.assertEqual(rc, 1)
             calls = [(call.args[0], call.kwargs["cwd"], call.kwargs["env"]) for call in run_mock.call_args_list]

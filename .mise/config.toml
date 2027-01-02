@@ -12,5 +12,5 @@ run = "mise tasks ls"
 description = "Run all template checks before considering work complete"
 run = [
   { task = "clean" },
-  { task = "template-check" },
+  { task = "validate" },
 ]
