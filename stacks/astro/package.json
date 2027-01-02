@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "astro": "^7.5.3"
+    "astro": "^7.5.8"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
