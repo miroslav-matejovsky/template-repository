@@ -14,7 +14,7 @@ gets are described in [`.mise/tasks/README.md`](../.mise/tasks/README.md).
 Shared files are used here and in every project. They must not refer to stack or tool files.
 
 Daily work in a project must not involve the template. Only `.mise/template.toml`,
-`.mise/conf.d/00-shared.toml`, and the `update-template` task know about it. `AGENTS.md`,
+`.mise/conf.d/00-shared.toml`, and the `template:update` task know about it. `AGENTS.md`,
 skills, guides, and documentation in a project never mention it. The tests check both rules.
 
 ## File list
@@ -25,7 +25,7 @@ skills, guides, and documentation in a project never mention it. The tests check
   file.
 - `[common]`: files in `stacks/common/`, for every project.
 - `[<stack>]`: files in `stacks/<stack>/`. Every file in `stacks/` must be listed.
-- `update`: replaced by `update-template`.
+- `update`: replaced by `template:update`.
 - `keep`: copied once, then owned by the project. `README.md`, `go.mod`, `.gitignore`, and
   `.gitattributes` must be here, because `init` builds them.
 
@@ -49,7 +49,7 @@ back.
 
 ## Updating a project
 
-`mise run update-template` in a project clones this repository and runs
+`mise run template:update` in a project clones this repository and runs
 `.mise/template/update.py` from the clone. The project only has a small starter script, so
 the latest update rules always apply. The path of `update.py` and its single argument, the
 project folder, must not change. Every existing project depends on them.

@@ -98,6 +98,11 @@ def _rel(path: Path, root: Path) -> str:
     return path.relative_to(root).as_posix()
 
 
+def _is_mise_task(path: Path, root: Path) -> bool:
+    parts = path.relative_to(root).parts[:-1]
+    return any(parts[index : index + 2] == (".mise", "tasks") for index in range(len(parts) - 1))
+
+
 def _check_python_files(root: Path, errors: list[str]) -> None:
     search_roots = [root / ".mise", root / "stacks"]
     for base in search_roots:
@@ -112,7 +117,7 @@ def _check_python_files(root: Path, errors: list[str]) -> None:
             except (UnicodeDecodeError, SyntaxError) as error:
                 errors.append(f"{rel}: invalid Python syntax: {error}")
 
-            if py_file.parent.name == "tasks":
+            if _is_mise_task(py_file, root):
                 first_line = raw.splitlines()[0] if raw else b""
                 if first_line != b"#!/usr/bin/env python":
                     errors.append(f"{rel}: mise task must start with '#!/usr/bin/env python' shebang")

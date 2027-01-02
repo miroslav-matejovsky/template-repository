@@ -58,14 +58,14 @@ class ProjectTest(unittest.TestCase):
 
     def test_everyday_files_do_not_mention_the_template(self) -> None:
         """Only the update mechanism itself may know that a template exists."""
-        mechanism = {manifest.PROJECT_PATH, ".mise/conf.d/00-shared.toml", ".mise/tasks/update-template.py"}
+        mechanism = {manifest.PROJECT_PATH, ".mise/conf.d/00-shared.toml", ".mise/tasks/template/update.py"}
         for stack, root in self.projects.items():
             for path in list_files(root):
                 if path in mechanism or (root / path).is_symlink():
                     continue
                 text = (root / path).read_text(encoding="utf-8")
                 if path == ".mise/tasks/README.md":
-                    text = text.replace("`update-template`", "").replace(f"`{manifest.PROJECT_PATH}`", "")
+                    text = text.replace("`template:update`", "").replace(f"`{manifest.PROJECT_PATH}`", "")
                 with self.subTest(stack=stack, file=path):
                     self.assertNotRegex(text, r"(?i)\btemplate\b")
 
@@ -93,7 +93,7 @@ class ProjectTest(unittest.TestCase):
     def test_tasks_are_executable_and_skills_are_linked(self) -> None:
         for stack, root in self.projects.items():
             with self.subTest(stack):
-                for task in (root / ".mise" / "tasks").glob("*.py"):
+                for task in (root / ".mise" / "tasks").rglob("*.py"):
                     self.assertTrue(os.access(task, os.X_OK), task)
                 self.assertEqual(os.readlink(root / ".claude" / "skills"), "../.agents/skills")
                 self.assertTrue((root / ".claude" / "skills" / stack / "SKILL.md").is_file())

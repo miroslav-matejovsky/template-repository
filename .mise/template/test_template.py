@@ -190,6 +190,19 @@ class ValidateRepoTest(unittest.TestCase):
             errors = check.validate_repo(root)
             self.assertTrue(any("executable" in err for err in errors))
 
+    def test_checks_nested_mise_tasks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._build_valid_repo(root)
+            nested = root / ".mise" / "tasks" / "group" / "nested.py"
+            nested.parent.mkdir(parents=True)
+            nested.write_text("print('no shebang')\n", encoding="utf-8")
+            nested.chmod(stat.S_IRUSR | stat.S_IWUSR)
+            errors = check.validate_repo(root)
+            self.assertTrue(any("group/nested.py" in err and "shebang" in err for err in errors), errors)
+            if sys.platform != "win32":
+                self.assertTrue(any("group/nested.py" in err and "executable" in err for err in errors), errors)
+
     def test_detects_duplicate_skill_names(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

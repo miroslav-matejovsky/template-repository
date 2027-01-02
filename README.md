@@ -30,7 +30,7 @@ agent skills, linters, and [mise](https://mise.jdx.dev/) tasks, and nothing it d
 ## Update a Project
 
 ```sh
-mise run update-template
+mise run template:update
 ```
 
 Replaces the files listed under `update` in the project's `.mise/template.toml`, such as

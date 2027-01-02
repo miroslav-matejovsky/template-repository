@@ -9,7 +9,7 @@ Each section names its files by the path they have in a project:
 
 - [shared]: files in the root of this repository that are also part of every project.
 - [<name>]: files in stacks/<name>/.
-- update: replaced by `mise run update-template`.
+- update: replaced by `mise run template:update`.
 - keep: copied once by `mise run init`, then owned by the project.
 """
 
@@ -35,9 +35,9 @@ BUILT_FILES = (*JOINED_FILES, *NAMED_FILES)
 
 PROJECT_HEADER = """\
 # Files this project got from the template.
-# update: replaced by `mise run update-template`.
+# update: replaced by `mise run template:update`.
 # keep:   never touched. Move a line here to stop its updates.
-# Comments you add are lost when update-template adds a new file to the list.
+# Comments you add are lost when template:update adds a new file to the list.
 """
 
 

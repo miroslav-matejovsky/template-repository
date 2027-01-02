@@ -2,7 +2,7 @@
 
 Fixed contract: every project runs .mise/template/update.py from a fresh clone with the
 project folder as the only argument. Moving this file or changing the argument breaks
-`mise run update-template` in all existing projects.
+`mise run template:update` in all existing projects.
 
 The project's .mise/template.toml decides what is replaced. Everything is checked before the
 first change.
@@ -110,7 +110,7 @@ def main(argv: Optional[Sequence[str]] = None, template_root: Path = TEMPLATE_RO
     """Update the project given as the only argument."""
     arguments = list(sys.argv[1:] if argv is None else argv)
     if len(arguments) != 1:
-        print("update-template: expected the project folder as the only argument", file=sys.stderr)
+        print("template:update: expected the project folder as the only argument", file=sys.stderr)
         return 1
     project_root = Path(arguments[0])
     try:
@@ -119,14 +119,14 @@ def main(argv: Optional[Sequence[str]] = None, template_root: Path = TEMPLATE_RO
         commit = run_git(template_root, "rev-parse", "--short", "HEAD").strip()
         apply_update(template_root, project_root, actions)
     except (ManifestError, RepositoryError, OSError) as error:
-        print(f"update-template: {error}", file=sys.stderr)
+        print(f"template:update: {error}", file=sys.stderr)
         return 1
     for action in actions:
         print(f"  {action.status:8s} {action.path}{NOTES.get(action.status, '')}")
     if any(action.status != GONE for action in actions):
-        print(f"update-template: updated to {commit}, review with 'git diff' and 'git status'")
+        print(f"template:update: updated to {commit}, review with 'git diff' and 'git status'")
     else:
-        print(f"update-template: nothing to update from {commit}")
+        print(f"template:update: nothing to update from {commit}")
     return 0
 
 
