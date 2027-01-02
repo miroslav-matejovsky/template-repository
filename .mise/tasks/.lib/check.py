@@ -100,7 +100,10 @@ def _rel(path: Path, root: Path) -> str:
 
 def _is_mise_task(path: Path, root: Path) -> bool:
     parts = path.relative_to(root).parts[:-1]
-    return any(parts[index : index + 2] == (".mise", "tasks") for index in range(len(parts) - 1))
+    for index in range(len(parts) - 1):
+        if parts[index : index + 2] == (".mise", "tasks"):
+            return not any(folder.startswith(".") for folder in parts[index + 2 :])
+    return False
 
 
 def _check_python_files(root: Path, errors: list[str]) -> None:
@@ -200,6 +203,17 @@ def _check_stacks_and_symlinks(root: Path, errors: list[str]) -> None:
             errors.append(f".claude/skills: symlink target is '{target}', expected '../.agents/skills'")
 
 
+def _check_root_mise_layout(root: Path, errors: list[str]) -> None:
+    mise_dir = root / ".mise"
+    if not mise_dir.is_dir():
+        return
+    for entry in sorted(mise_dir.iterdir()):
+        if entry.is_dir() and entry.name != "tasks":
+            errors.append(
+                f".mise/{entry.name}: unexpected folder in root .mise/; keep only tasks/ and config.toml"
+            )
+
+
 def _check_line_endings(root: Path, errors: list[str]) -> None:
     for rel in repository.list_files(root):
         path = root / rel
@@ -218,16 +232,17 @@ def validate_repo(root: Path) -> list[str]:
     _check_json_files(root, errors)
     _check_skills(root, errors)
     _check_stacks_and_symlinks(root, errors)
+    _check_root_mise_layout(root, errors)
     _check_line_endings(root, errors)
     errors.extend(manifest.check_manifest(root))
     return errors
 
 
-def run_unit_tests(template_dir: Path) -> bool:
-    """Run unit tests located in .mise/template/."""
-    if not template_dir.is_dir():
+def run_unit_tests(lib_dir: Path) -> bool:
+    """Run unit tests located in .mise/tasks/.lib/."""
+    if not lib_dir.is_dir():
         return True
-    suite = unittest.defaultTestLoader.discover(str(template_dir), pattern="test_*.py")
+    suite = unittest.defaultTestLoader.discover(str(lib_dir), pattern="test_*.py")
     runner = unittest.TextTestRunner(verbosity=2)
     result = runner.run(suite)
     return result.wasSuccessful()
@@ -243,7 +258,7 @@ def main() -> int:
             print(f"  - {error}")
         return 1
     print("template-check: static checks passed")
-    if not run_unit_tests(root / ".mise" / "template"):
+    if not run_unit_tests(root / ".mise" / "tasks" / ".lib"):
         return 1
     return 0
 

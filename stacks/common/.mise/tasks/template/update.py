@@ -13,7 +13,7 @@ import tempfile
 
 
 def main() -> int:
-    """Run .mise/template/update.py from a fresh clone and return its exit code."""
+    """Run .mise/tasks/.lib/update.py from a fresh clone and return its exit code."""
     root = Path(os.environ.get("MISE_PROJECT_ROOT", "").strip() or Path.cwd())
     if not (root / ".mise" / "template.toml").is_file():
         print("template:update: .mise/template.toml is missing, this is not a project", file=sys.stderr)
@@ -29,7 +29,7 @@ def main() -> int:
         if subprocess.run([*clone, repo, folder], check=False).returncode != 0:
             print(f"template:update: cannot clone branch '{branch}' of {repo}", file=sys.stderr)
             return 1
-        script = Path(folder, ".mise", "template", "update.py")
+        script = Path(folder, ".mise", "tasks", ".lib", "update.py")
         return subprocess.run([sys.executable, "-B", str(script), str(root)], check=False).returncode
 
 

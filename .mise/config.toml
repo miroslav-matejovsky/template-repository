@@ -1,23 +1,12 @@
-# Tasks of the template repository itself. `mise run init` removes them from new projects.
+# mise configuration for this repository.
 
-[tasks.init]
-description = "Turn a fresh copy of this repository into a project: mise run init <stack>"
-raw = true
-run = "python -B .mise/template/init.py"
+[tools]
+# Runs the task scripts.
+python = "3.15.3"
 
-[tasks.generate]
-description = "Generate all stacks into .tmp/ for local inspection"
-raw = true
-run = "python .mise/template/generate.py"
-
-[tasks.template-check]
-description = "Validate template configs, tasks, skills, and unit tests"
-run = "python .mise/template/check.py"
-
-[tasks.outdated-stacks]
-description = "Check outdated tools and dependencies across stacks/ (pass --bump to update tools)"
-raw = true
-run = "python .mise/template/outdated_stacks.py"
+[tasks.default]
+description = "Show available tasks"
+run = "mise tasks ls"
 
 [tasks.all]
 description = "Run all template checks before considering work complete"

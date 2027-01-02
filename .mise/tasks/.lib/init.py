@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import tomllib
 from typing import Mapping, Optional, Sequence
 from urllib.parse import urlsplit
 
@@ -32,7 +33,7 @@ from manifest import (
 )
 from repository import RepositoryError, require_clean, run_git, write_file
 
-TOOL_DIR = ".mise/template"
+COMMON_CONFIG_PATH = "stacks/common/.mise/conf.d/00-common.toml"
 # Replaced by the folder name in files listed in NAMED_FILES.
 PROJECT_NAME = b"{{project}}"
 
@@ -104,11 +105,30 @@ def collect_files(
     return files
 
 
+def default_template_repo(root: Path) -> str:
+    """Read TEMPLATE_REPO from stacks/common/.mise/conf.d/00-common.toml."""
+    config_path = root / COMMON_CONFIG_PATH
+    try:
+        data = tomllib.loads(config_path.read_text(encoding="utf-8"))
+    except FileNotFoundError as error:
+        raise RepositoryError(f"{COMMON_CONFIG_PATH} is missing; cannot read TEMPLATE_REPO") from error
+    except tomllib.TOMLDecodeError as error:
+        raise RepositoryError(f"{COMMON_CONFIG_PATH}: invalid TOML: {error}") from error
+    env = data.get("env")
+    value = env.get("TEMPLATE_REPO", "") if isinstance(env, dict) else ""
+    if not isinstance(value, str) or not value.strip():
+        raise RepositoryError(f"TEMPLATE_REPO is not set in {COMMON_CONFIG_PATH}")
+    return value.strip()
+
+
 def _delete_tool_files(root: Path, shared: Sequence[str]) -> None:
     """Delete tracked files that are not shared, and the folders that become empty."""
     tracked = [path for path in run_git(root, "ls-files", "-z").split("\0") if path]
-    # Python's cache is not tracked and would keep the folder alive.
-    shutil.rmtree(root / TOOL_DIR / "__pycache__", ignore_errors=True)
+    # Python's cache is not tracked and would keep deleted task folders alive.
+    tasks_dir = root / ".mise" / "tasks"
+    if tasks_dir.is_dir():
+        for cache in list(tasks_dir.rglob("__pycache__")):
+            shutil.rmtree(cache, ignore_errors=True)
     for path in sorted(set(tracked) - set(shared)):
         target = root / path
         target.unlink()
@@ -158,7 +178,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     template_repo = os.environ.get("TEMPLATE_REPO", "").strip()
     try:
         if not template_repo:
-            raise RepositoryError("TEMPLATE_REPO is not set; run this with 'mise run init <stack>'")
+            template_repo = default_template_repo(root)
         sections = init_project(root, stacks, template_repo)
     except (ManifestError, RepositoryError, OSError) as error:
         print(f"init: {error}", file=sys.stderr)

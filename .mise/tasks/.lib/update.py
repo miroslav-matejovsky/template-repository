@@ -1,6 +1,6 @@
 """Update a project from this repository: python update.py <project folder>.
 
-Fixed contract: every project runs .mise/template/update.py from a fresh clone with the
+Fixed contract: every project runs .mise/tasks/.lib/update.py from a fresh clone with the
 project folder as the only argument. Moving this file or changing the argument breaks
 `mise run template:update` in all existing projects.
 
@@ -24,7 +24,7 @@ from manifest import (
 )
 from repository import RepositoryError, require_clean, run_git, write_file
 
-TEMPLATE_ROOT = Path(__file__).resolve().parents[2]
+TEMPLATE_ROOT = Path(__file__).resolve().parents[3]
 
 UPDATED = "updated"
 ADDED = "added"

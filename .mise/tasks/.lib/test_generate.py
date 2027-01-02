@@ -60,7 +60,8 @@ class GenerateStacksTest(unittest.TestCase):
                     generated_dir = output_dir / stack
                     self.assertEqual(_collect_tree(generated_dir), _collect_tree(init_dir))
                     self.assertFalse((generated_dir / ".git").exists())
-                    self.assertFalse((generated_dir / ".mise" / "template").exists())
+                    self.assertFalse((generated_dir / ".mise" / "tasks" / ".lib").exists())
+                    self.assertFalse((generated_dir / ".mise" / "tasks" / "generate.py").exists())
 
                     config = tomllib.loads(
                         (generated_dir / ".mise" / "config.toml").read_text(encoding="utf-8")

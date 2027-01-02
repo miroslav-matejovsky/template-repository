@@ -58,7 +58,7 @@ class ProjectTest(unittest.TestCase):
 
     def test_everyday_files_do_not_mention_the_template(self) -> None:
         """Only the update mechanism itself may know that a template exists."""
-        mechanism = {manifest.PROJECT_PATH, ".mise/conf.d/00-shared.toml", ".mise/tasks/template/update.py"}
+        mechanism = {manifest.PROJECT_PATH, ".mise/conf.d/00-common.toml", ".mise/tasks/template/update.py"}
         for stack, root in self.projects.items():
             for path in list_files(root):
                 if path in mechanism or (root / path).is_symlink():
@@ -101,7 +101,8 @@ class ProjectTest(unittest.TestCase):
     def test_setup_tool_is_gone(self) -> None:
         for stack, root in self.projects.items():
             with self.subTest(stack):
-                self.assertFalse((root / ".mise" / "template").exists())
+                self.assertFalse((root / ".mise" / "tasks" / ".lib").exists())
+                self.assertFalse((root / ".mise" / "tasks" / "init.py").exists())
                 self.assertFalse((root / "stacks").exists())
 
     def test_starters_belong_to_the_project(self) -> None:
@@ -225,12 +226,12 @@ class SafetyTest(unittest.TestCase):
         git_fixture.git(self.root, "remote", "add", "origin", "git@github.com:example/project.git")
         private = self.root / ".mise" / "config.local.toml"
         private.write_text("[env]\n", encoding="utf-8")
-        cache = self.root / ".mise" / "template" / "__pycache__" / "init.pyc"
-        cache.parent.mkdir()
+        cache = self.root / ".mise" / "tasks" / ".lib" / "__pycache__" / "init.pyc"
+        cache.parent.mkdir(parents=True)
         cache.write_bytes(b"cache")
         init.init_project(self.root, ["go"], TEMPLATE_REPO)
         self.assertTrue(private.is_file())
-        self.assertFalse((self.root / ".mise" / "template").exists())
+        self.assertFalse((self.root / ".mise" / "tasks" / ".lib").exists())
 
 
 class RepositoryIdTest(unittest.TestCase):
@@ -273,13 +274,19 @@ class MainTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "project"
             git_fixture.copy_template(root)
-            code, _, err = self._run(root, "go", repo="")
-            self.assertEqual(code, 1)
-            self.assertIn("init: TEMPLATE_REPO is not set", err)
             code, _, err = self._run(root)
             self.assertEqual(code, 1)
             self.assertIn("init: name a stack", err)
-            code, out, err = self._run(root, "phoenix")
+
+            common_config = root / init.COMMON_CONFIG_PATH
+            original = common_config.read_text(encoding="utf-8")
+            common_config.write_text("[env]\n", encoding="utf-8")
+            code, _, err = self._run(root, "go", repo="")
+            self.assertEqual(code, 1)
+            self.assertIn("init: TEMPLATE_REPO is not set", err)
+            common_config.write_text(original, encoding="utf-8")
+
+            code, out, err = self._run(root, "phoenix", repo="")
             self.assertEqual((code, err), (0, ""))
             self.assertIn("project created for phoenix\n", out)
             self.assertIn(manifest.PROJECT_PATH, out)

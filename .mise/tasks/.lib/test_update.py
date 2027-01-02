@@ -207,8 +207,13 @@ class UpdateTest(unittest.TestCase):
         self._create_project()
         self._replace(
             self.project, manifest.PROJECT_PATH,
-            '[common]\nupdate = []\nkeep = [\n  ".gitattributes",\n  ".gitignore",\n',
-            '[common]\nupdate = [\n  ".gitignore",\n]\nkeep = [\n  ".gitattributes",\n',
+            '[common]\nupdate = [\n  ".mise/conf.d/00-common.toml",\n',
+            '[common]\nupdate = [\n  ".gitignore",\n  ".mise/conf.d/00-common.toml",\n',
+        )
+        self._replace(
+            self.project, manifest.PROJECT_PATH,
+            'keep = [\n  ".gitattributes",\n  ".gitignore",\n  ".mise/config.local.toml.example",\n',
+            'keep = [\n  ".gitattributes",\n  ".mise/config.local.toml.example",\n',
         )
         git_fixture.commit_all(self.project, "ignore")
         self._assert_refused("must be under 'keep'")
@@ -251,7 +256,7 @@ class StarterTest(unittest.TestCase):
             self.assertEqual((result.returncode, result.stderr), (0, ""))
             self.assertIn("nothing to update", result.stdout)
 
-            for path in ("AGENTS.md", ".mise/tasks/template/update.py"):
+            for path in ("AGENTS.md", "stacks/common/.mise/tasks/template/update.py"):
                 with (template / path).open("a", encoding="utf-8", newline="\n") as file:
                     file.write("# new\n")
             git_fixture.commit_all(template, "change")
@@ -268,14 +273,15 @@ class StarterTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / "project"
             git_fixture.copy_template(project)
-            result = self._run(project, TEMPLATE_REPO="file:///does/not/exist", TEMPLATE_BRANCH="main")
-            self.assertEqual(result.returncode, 1)
-            self.assertIn(".mise/template.toml is missing", result.stderr)
-
             init.init_project(project, ["go"], TEMPLATE_REPO)
             result = self._run(project, TEMPLATE_REPO="", TEMPLATE_BRANCH="main")
             self.assertEqual(result.returncode, 1)
             self.assertIn("TEMPLATE_REPO", result.stderr)
+
+            (project / manifest.PROJECT_PATH).unlink()
+            result = self._run(project, TEMPLATE_REPO="file:///does/not/exist", TEMPLATE_BRANCH="main")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(".mise/template.toml is missing", result.stderr)
 
     def test_reports_a_failed_clone(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

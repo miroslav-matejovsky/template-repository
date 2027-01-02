@@ -22,8 +22,9 @@ Every stack provides its tools and tasks in `.mise/conf.d/<stack>.toml` and a sk
 
 ## Common Files
 
-`common/` is part of every project: starters for `README.md`, `.todo`, and `docs/README.md`, an
-empty `.mise/config.toml`, the `doctor` task, and the general part of `.gitignore` and
+`common/` is part of every project. It provides starters for `README.md`, `.todo`, and
+`docs/README.md`, the base `.mise/` files (`conf.d/00-common.toml`, `config.toml`,
+`config.local.toml.example`, and the base tasks), and the general part of `.gitignore` and
 `.gitattributes`. `init` appends the stack's part to these two files.
 
 ## Adding or Changing a Stack

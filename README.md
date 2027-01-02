@@ -45,7 +45,7 @@ touched. Move a line from one list to the other to change that. Review the resul
 - [Phoenix setup](docs/phoenix.md): how to create a Phoenix application in a new project.
 - [Astro setup](docs/astro.md): how to continue from the Astro start page, and how to use
   TypeScript scripts.
-- [Tasks](.mise/tasks/README.md): the tasks every project gets.
+- [Tasks](stacks/common/.mise/tasks/README.md): the tasks every project gets.
 
 ## How to use the work folder for agentic development
 

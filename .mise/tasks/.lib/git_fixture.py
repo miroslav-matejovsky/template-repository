@@ -7,7 +7,7 @@ import subprocess
 
 from repository import list_files
 
-TOOL_ROOT = Path(__file__).resolve().parents[2]
+TOOL_ROOT = Path(__file__).resolve().parents[3]
 
 
 def git(repo: Path, *args: str) -> str:

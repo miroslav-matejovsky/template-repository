@@ -37,7 +37,7 @@ task.
 Entries in `.mise/config.toml` win over `.mise/conf.d/`, and `.mise/config.local.toml` wins
 over both. A task in a TOML file wins over a script of the same name in this folder.
 
-Files in `.mise/conf.d/` hold managed shared and stack defaults so updates can replace them
+Files in `.mise/conf.d/` hold managed common and stack defaults so updates can replace them
 without touching `.mise/config.toml`. Put project-specific settings in `.mise/config.toml` (or
 extra `.mise/conf.d/<name>.toml` files that do not collide with managed ones) and
 machine-specific settings in `.mise/config.local.toml`.

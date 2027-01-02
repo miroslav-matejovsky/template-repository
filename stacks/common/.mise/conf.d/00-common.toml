@@ -1,4 +1,4 @@
-# Settings for the task scripts in .mise/tasks/.
+# Common settings for the task scripts in .mise/tasks/.
 # .mise/config.toml wins over every file in .mise/conf.d/.
 
 [tools]
