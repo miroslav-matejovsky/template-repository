@@ -14,3 +14,9 @@ run = [
   { task = "clean" },
   { task = "validate" },
 ]
+
+[tasks.doctor]
+description = "Check repository health (outdated tools and dependencies across stacks/)"
+run = [
+  { task = "outdated" },
+]

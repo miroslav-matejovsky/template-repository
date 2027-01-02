@@ -5,6 +5,7 @@ from pathlib import Path
 import stat
 import sys
 import tempfile
+import tomllib
 from types import ModuleType
 import unittest
 from unittest import mock
@@ -422,6 +423,18 @@ class WorkTaskTest(unittest.TestCase):
             with self.subTest(label), tempfile.TemporaryDirectory() as tmp:
                 with self.assertRaisesRegex(FileNotFoundError, "work directory not found"):
                     work_mod.scan_work(Path(tmp))
+
+
+class DoctorTaskTest(unittest.TestCase):
+    """Verify the repository doctor task checks outdated stack dependencies."""
+
+    def test_doctor_task_runs_outdated_and_is_not_part_of_all(self) -> None:
+        config = tomllib.loads(
+            (git_fixture.TOOL_ROOT / ".mise" / "config.toml").read_text(encoding="utf-8")
+        )
+        tasks = config["tasks"]
+        self.assertEqual(tasks["doctor"]["run"], [{"task": "outdated"}])
+        self.assertNotIn({"task": "doctor"}, tasks["all"]["run"])
 
 
 if __name__ == "__main__":

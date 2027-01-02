@@ -80,14 +80,15 @@ Useful in a project:
 
 ## Tasks of this repository
 
-Root `.mise/config.toml` declares `[tools]`, `[tasks.default]`, and `[tasks.all]`. Mise
-discovers all other repository tasks from `.mise/tasks/`. Helper modules and unit tests live
-in `.mise/tasks/.lib/`, which mise ignores.
+Root `.mise/config.toml` declares `[tools]`, `[tasks.default]`, `[tasks.all]`, and
+`[tasks.doctor]`. Mise discovers all other repository tasks from `.mise/tasks/`. Helper modules
+and unit tests live in `.mise/tasks/.lib/`, which mise ignores.
 
 | Task | Behavior |
 | --- | --- |
 | `all` | Runs `clean` and `validate`. |
 | `clean` | Removes `.test-results`, `.cache`, `site`, `bin`, and `.exe` files. |
+| `doctor` | Runs `outdated` to check tools and stack dependencies. Not part of `all`. |
 | `gcpr` | Recreates `mirmat-wip` from `main` after its pull request merges. |
 | `generate` | Generates all stacks (or named stacks) into `.tmp/<stack>` for local inspection. |
 | `init` | Turns a fresh copy of this repository into a project. |
